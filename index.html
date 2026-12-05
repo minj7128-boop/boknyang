@@ -8,8 +8,13 @@
 <meta name="description" content="매일 한 장, 오늘의 운세 부적. 3초면 끝나는 무료 행운 뽑기 — 재물운·연애운·대박운 부적과 행운의 시간·색·숫자까지.">
 <meta property="og:title" content="오늘 내 손에 들어올 행운 부적은?">
 <meta property="og:description" content="3초 만에 뽑는 오늘의 부적. 친구에게 보내면 같은 부적이 열려요.">
-<meta property="og:image" content="assets/web/card_wealth.webp">
+<meta property="og:image" content="https://minj7128-boop.github.io/boknyang/assets/web/card_wealth.webp">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://minj7128-boop.github.io/boknyang/">
+<meta property="og:site_name" content="복냥 · 오늘부적">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://minj7128-boop.github.io/boknyang/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%AE%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -276,6 +281,8 @@
   .report .r-txt b{font-size:14px; font-weight:900; letter-spacing:-.03em}
   .report .r-txt span{font-size:11px; color:#D9C6B4; letter-spacing:-.02em}
   .report .r-go{margin-left:auto; font-size:16px; color:var(--gold); flex:0 0 auto}
+  .share-url{margin:10px 0 0; font-size:11.5px; font-weight:700; color:var(--sub); text-align:center; letter-spacing:-.02em}
+  .share-url b{color:var(--coral-d)}
   .res-foot{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:16px}
   .linkish{background:none; border:0; font-family:var(--font); font-size:12.5px; font-weight:800; color:var(--sub); padding:10px 4px; cursor:pointer; letter-spacing:-.02em}
   .linkish:active{opacity:.6}
@@ -417,13 +424,14 @@
       <button class="btn btn-primary" id="saveBtn">부적 저장</button>
       <button class="btn btn-ghost" id="copyBtn">링크 복사</button>
     </div>
+    <p class="share-url">저장한 짤 아래 주소로 친구도 뽑을 수 있어요 · <b>is.gd/boknyang</b></p>
 
     <div class="slot">
       <!-- ▼ 광고 슬롯: 애드센스 승인 후 아래 div 안에 <ins class="adsbygoogle"> 를 넣고 주석 제거 -->
       <div class="ad-slot" id="adSlot"><span><b>광고 영역 (애드센스 / 애드몹)</b>승인 후 이 자리에 배너가 들어갑니다</span></div>
       <!-- ▲ 광고 슬롯 -->
 
-      <a class="report" id="reportBtn" href="https://litt.ly/minj7128" target="_blank" rel="noopener">
+      <a class="report" id="reportBtn" href="https://litt.ly/minj7128_official" target="_blank" rel="noopener">
         <span class="r-ico">🔮</span>
         <span class="r-txt"><b>오늘의 운, 더 깊이 보고 싶다면</b><span>심층 사주 리포트 · 생년월일 넣고 3분</span></span>
         <span class="r-go">→</span>
@@ -796,7 +804,7 @@
       ctx.fillText("복냥 · 매일 한 장 행운 부적", PAD, 1806);
       ctx.textAlign = "right";
       ctx.fillStyle = "#D2431F";
-      ctx.fillText("나도 뽑기  →", W - PAD, 1806);
+      ctx.fillText("나도 뽑기 → is.gd/boknyang", W - PAD, 1806);
 
       try{
         cb(null, cv.toDataURL("image/png"));
