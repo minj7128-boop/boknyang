@@ -264,8 +264,10 @@
 
   /* 수익화 슬롯 */
   .slot{margin-top:14px}
+  /* 광고 안내 — 실제 광고(애드센스/애드몹) 코드가 붙기 전까지 숨김.
+     광고를 붙일 때는 아래 display:none 을 지우고 display:flex 로 되돌린다. */
   .ad-slot{
-    display:flex; align-items:center; justify-content:center; gap:8px; min-height:62px; padding:10px;
+    display:none; /* 실제 광고 삽입 시 display:flex 로 복원 */ align-items:center; justify-content:center; gap:8px; min-height:62px; padding:10px;
     border-radius:var(--r-md); border:1px dashed #DCC7B6; background:rgba(255,255,255,.5);
     font-size:11px; color:#B39B8C; letter-spacing:.04em; text-align:center;
   }
@@ -674,6 +676,19 @@
   var STORE_KEY = "boknyang.v1";
   var pickStage = document.getElementById("pickStage");
 
+  /* 내 부적 저장값 — 지금 이 순간의 localStorage 를 읽는다(친구 부적 표시로 덮어쓰지 않음) */
+  function readSaved(){
+    var saved = null;
+    try{ saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); }catch(e){}
+    if(!saved || !saved.d || !WISHES[saved.w] || !CARDS[saved.c]) return null;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(saved.d)) return null;
+    return saved;
+  }
+  function refreshResume(){
+    var saved = readSaved(), btn = document.getElementById("resumeBtn");
+    btn.classList.toggle("show", !!(saved && saved.d === todayKey()));
+  }
+
   function cardKeysShuffled(dateKey){
     var r = rng(hash(dateKey + "|shuffle"));
     var arr = ["wealth","love","luck"];
@@ -711,13 +726,14 @@
     for(var i=0;i<others.length;i++){ if(others[i]!==el) others[i].style.opacity = ".35", others[i].style.pointerEvents="none"; }
     state.card = k;
     document.getElementById("pickHint").textContent = "복냥이가 부적을 펼치는 중…";
-    setTimeout(function(){ renderResult(buildResult(todayKey(), state.wish || "luck", k)); }, 900);
+    setTimeout(function(){ renderResult(buildResult(todayKey(), state.wish || "luck", k), { save:true }); }, 900);
   }
 
   /* ---------------------------------------------------------
      결과 렌더
   --------------------------------------------------------- */
-  function renderResult(res){
+  function renderResult(res, opts){
+    opts = opts || {};
     state.result = res;
     var c = CARDS[res.card], w = WISHES[res.wish];
     document.getElementById("resDate").textContent = fmtDate(res.date);
@@ -737,10 +753,14 @@
     requestAnimationFrame(function(){
       document.getElementById("resBar").style.width = Math.round((res.score-60)/40*100) + "%";
     });
-    try{
-      localStorage.setItem(STORE_KEY, JSON.stringify({d:res.dateKey, w:res.wish, c:res.card}));
-    }catch(e){}
-    document.getElementById("resumeBtn").classList.add("show");
+    // 내 부적은 직접 뽑기가 끝났을 때만 저장한다.
+    // 공유받은 부적을 보거나, 저장된 내 결과를 다시 볼 때는 기록을 건드리지 않는다.
+    if(opts.save){
+      try{
+        localStorage.setItem(STORE_KEY, JSON.stringify({d:res.dateKey, w:res.wish, c:res.card}));
+      }catch(e){}
+    }
+    refreshResume();
     // 공유 링크용 파라미터 반영
     try{
       var q = "?d="+res.dateKey+"&w="+res.wish+"&c="+res.card;
@@ -964,26 +984,30 @@
   /* ---------------------------------------------------------
      시작 상태 — 공유 링크 또는 오늘 저장된 결과
   --------------------------------------------------------- */
+  // ‘오늘 뽑은 부적 다시 보기’ — 클릭하는 순간의 저장값을 읽는다.
+  // (같은 탭에서 새로 뽑은 뒤 홈으로 돌아와도 최신 결과가 열린다)
+  document.getElementById("resumeBtn").addEventListener("click", function(ev){
+    ev.preventDefault();
+    var saved = readSaved();
+    if(!saved || saved.d !== todayKey()){
+      toast("오늘 저장된 부적이 없어요");
+      return false;
+    }
+    state.wish = saved.w; state.card = saved.c;
+    renderResult(buildResult(saved.d, saved.w, saved.c));
+    return false;
+  });
+
   function boot(){
     var p = new URLSearchParams(location.search);
     var d = p.get("d"), w = p.get("w"), c = p.get("c");
     if(d && w && c && LINES[w] && CARDS[c] && /^\d{4}-\d{2}-\d{2}$/.test(d)){
       state.wish = w; state.card = c;
-      renderResult(buildResult(d, w, c));
+      renderResult(buildResult(d, w, c));   // 공유받은 부적 — 내 기록 저장 안 함
       if(d !== todayKey()) toast("공유받은 " + fmtDate(parseKey(d)) + "의 부적이에요");
       return;
     }
-    var saved = null;
-    try{ saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); }catch(e){}
-    if(saved && saved.d === todayKey() && WISHES[saved.w] && CARDS[saved.c]){
-      document.getElementById("resumeBtn").classList.add("show");
-      document.getElementById("resumeBtn").addEventListener("click", function(ev){
-        ev.preventDefault();
-        state.wish = saved.w; state.card = saved.c;
-        renderResult(buildResult(saved.d, saved.w, saved.c));
-        return false;
-      });
-    }
+    refreshResume();
     renderPick();
   }
 
